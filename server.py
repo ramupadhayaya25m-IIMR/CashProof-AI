@@ -7,11 +7,12 @@ from quarter import refresh_quarters, adopt_discovered
 from market import refresh_market
 from discovery import discover
 from engine import payload, csv_data
+from bharatstock import refresh_provider, summaries
 
 LOCK = threading.Lock()
 STATE_LOCK = threading.Lock()
 STATE = {'status': 'Seed snapshot loaded; no live refresh attempted in this process'}
-COOLDOWN = 900
+COOLDOWN = 21600
 SYMBOLS = ('HAVELLS','CROMPTON','VGUARD','ORIENTELEC')
 
 def now(): return datetime.datetime.now(datetime.timezone.utc)
@@ -25,6 +26,12 @@ def update():
     try:
         stamp = now().isoformat()
         with STATE_LOCK: STATE.update(status='Refresh running', attempt_utc=stamp, running=True)
+        if os.environ.get('BHARATSTOCK_API_KEY','').strip():
+            results=refresh_provider()
+            results.update(attempt_utc=stamp, completed_utc=now().isoformat(),running=False)
+            with STATE_LOCK: STATE.clear(); STATE.update(results)
+            (ROOT/'last_refresh.json').write_text(json.dumps(results,indent=2))
+            return results
         with ThreadPoolExecutor(max_workers=7) as pool:
             a = pool.submit(safe, refresh); q = pool.submit(safe, refresh_quarters); m = pool.submit(safe, refresh_market)
             d = [pool.submit(safe, lambda s=s: discover(s)) for s in SYMBOLS]
@@ -66,9 +73,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             if self.path=='/':self.send((ROOT/'dashboard.html').read_bytes(),'text/html; charset=utf-8')
-            elif self.path=='/api/data':self.js(payload())
+            elif self.path=='/api/data':self.js(dict(payload(),provider_annual=summaries()))
             elif self.path=='/api/status':self.js(status())
-            elif self.path=='/api/export':self.send(csv_data(payload()).encode(),'text/csv; charset=utf-8',name='cashproof_official_data.csv')
+            elif self.path=='/api/export':self.send(csv_data(payload()).encode('utf-8'),'text/csv; charset=utf-8',name='cashproof_official_data.csv')
             elif self.path=='/health':self.js({'status':'ok'})
             else:self.js({'error':'Not found'},404)
         except Exception as e:self.js({'error':str(e)},500)
@@ -77,10 +84,10 @@ class Handler(BaseHTTPRequestHandler):
         self.js(start_refresh(),202)
 
 def scheduler():
-    # Refresh immediately on startup/wake, then hourly while the instance runs.
+    # Refresh immediately on startup/wake, then every six hours while the instance runs.
     start_refresh()
     while True:
-        time.sleep(3600)
+        time.sleep(21600)
         start_refresh()
 
 if __name__=='__main__':
