@@ -1,0 +1,966 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CashProof AI | Equity research terminal</title><style>
+:root{--ink:#172b3b;--muted:#607688;--line:#dce5eb;--nav:#102d40;--teal:#007f78;--amber:#9a5d00;--red:#b64046;--paper:#f0f5f7}*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--paper)}header{background:var(--nav);color:white;padding:19px 30px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header h1{font-size:24px;margin:0;letter-spacing:-.7px}header p{margin:1px 0;color:#b8d5db;font-size:12px}main{max-width:1450px;margin:auto;padding:24px 30px 45px}.tag{padding:5px 10px;border:1px solid #6a9da6;border-radius:20px;font-size:12px;color:#cce9e7}button,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:white;color:var(--ink);cursor:pointer}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--teal);color:white;border-color:var(--teal)}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}.toolbar label{font-weight:600}.toolbar .spacer{flex:1}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}.tabs button{border:none;background:transparent;color:var(--muted);font-weight:600}.tabs .active{background:#dceae9;color:#006b64}.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:10px 0 18px}.heading h2{margin:0;font-size:25px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:12px;margin:4px 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:15px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.panel h3{margin:0 0 12px;font-size:15px}.kpi .value{font-size:28px;line-height:1.2;font-weight:720;letter-spacing:-.8px;margin:9px 0}.kpi .label{font-size:12px;color:var(--muted);font-weight:600}.row2{display:grid;grid-template-columns:1.1fr 1fr;gap:15px;margin-bottom:15px}.row2.equal{grid-template-columns:1fr 1fr}.decision{border-left:4px solid var(--teal);background:#fff;margin-bottom:15px;padding:15px 20px;border-radius:8px;display:flex;justify-content:space-between;gap:15px;align-items:center}.decision strong{font-size:19px}.danger{color:var(--red)}.warn{color:var(--amber)}.good{color:var(--teal)}.muted{color:var(--muted)}.chip{background:#e8f1f0;color:var(--teal);border-radius:5px;padding:4px 8px;display:inline-block;font-size:12px;font-weight:600}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#f8fafb}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}a{color:var(--teal);overflow-wrap:anywhere}p{margin:8px 0}.bartrack{height:8px;background:#e8edf0;border-radius:5px;overflow:hidden}.bar{height:8px;background:var(--teal);border-radius:5px}.signal{display:grid;grid-template-columns:1fr 90px 55px;gap:9px;align-items:center;margin:10px 0;font-size:12px}.alert{border:1px solid var(--line);border-left:3px solid #b98a34;border-radius:6px;padding:10px 12px;margin:8px 0}.alert h4{margin:0 0 5px;font-size:14px}.alert p{font-size:13px}.chart{width:100%;height:auto}.notice{padding:11px 15px;border-radius:8px;background:#e9f1f4;color:#365568;font-size:12px;margin:12px 0}.scoreline{font-size:14px;font-weight:600;margin-bottom:8px}.source{font-size:12px;overflow-wrap:anywhere;margin:8px 0}.sliders label{display:flex;justify-content:space-between;margin:13px 0 3px}.sliders input{width:100%;accent-color:var(--teal)}details{margin:10px 0}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.footer{color:var(--muted);font-size:11px;margin-top:24px;border-top:1px solid var(--line);padding-top:10px}.mini{font-size:11px;color:var(--muted)}@media(max-width:850px){main{padding:14px}.grid{grid-template-columns:1fr 1fr}.row2,.row2.equal{grid-template-columns:1fr}header{padding:15px}.decision,.heading{align-items:flex-start;flex-direction:column}}@media(max-width:430px){.grid{grid-template-columns:1fr}.toolbar .spacer{display:none}.signal{grid-template-columns:1fr 65px 45px}}
+</style></head><body><header><div><h1>CashProof AI</h1><p>Financial integrity • forensic analytics • equity research</p></div><span class="tag" id="mode">Snapshot mode</span></header><main><div class="toolbar"><label for="company">Company</label><select id="company"></select><span id="basis" class="sub"></span><div class="spacer"></div><button id="refresh" class="primary">Refresh external sources</button><button id="export">Export data CSV</button></div><div class="tabs" id="tabs"></div><div id="status" class="notice"></div><section id="view"></section><div class="footer">CashProof AI • WAI | Financial Statement Analysis &amp; Forensic Auditing | Research screening only; not investment advice or a fraud determination.</div></main>
+<script type="application/json" id="seed">{
+  "current": [
+    {
+      "symbol": "HAVELLS",
+      "basis": "Consolidated",
+      "fy_end": "2026-03-31",
+      "board_date": "2026-04-22",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_152199_22042026203154_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; manually transcribed; not live fetched",
+      "values_lakh": {
+        "Revenue": 2252777,
+        "PAT group": 168925,
+        "CFO": 157199,
+        "CFI": -89292,
+        "CFF": -69348,
+        "Assets": 1474625,
+        "Equity total": 946867,
+        "Liabilities": 527758,
+        "Current assets": 782178,
+        "Current liabilities": 458472,
+        "Inventory": 444067,
+        "Trade receivables current": 78977,
+        "Pre-exceptional PBT": 222482,
+        "Exceptional items signed": -4503,
+        "PBT": 217979,
+        "Opening CF cash": 80725,
+        "Closing CF cash": 79062,
+        "FX effect": -222
+      },
+      "audit_declaration": "unmodified"
+    },
+    {
+      "symbol": "CROMPTON",
+      "basis": "Consolidated",
+      "fy_end": "2026-03-31",
+      "board_date": "2026-05-13",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_157260_13052026184700_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; manually transcribed; not live fetched",
+      "values_lakh": {
+        "Revenue": 809552,
+        "PAT group": -23076,
+        "CFO": 72349,
+        "CFI": -17455,
+        "CFF": -59944,
+        "Assets": 608255,
+        "Equity total": 343566,
+        "Liabilities": 264689,
+        "Current assets": 331772,
+        "Current liabilities": 232730,
+        "Inventory": 74418,
+        "Trade receivables current": 108464,
+        "Pre-exceptional PBT": 67714,
+        "Exceptional items signed": -75644,
+        "PBT": -7930,
+        "Opening CF cash": 20368,
+        "Closing CF cash": 15318,
+        "FX effect": 0
+      },
+      "audit_declaration": "unmodified"
+    },
+    {
+      "symbol": "VGUARD",
+      "basis": "Consolidated",
+      "fy_end": "2026-03-31",
+      "board_date": "2026-05-12",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_157015_12052026193722_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; manually transcribed; not live fetched",
+      "values_lakh": {
+        "Revenue": 596578,
+        "PAT group": 30833,
+        "CFO": 45855,
+        "CFI": -36394,
+        "CFF": -9767,
+        "Assets": 371372,
+        "Equity total": 237305,
+        "Liabilities": 134067,
+        "Current assets": 200210,
+        "Current liabilities": 108953,
+        "Inventory": 102393,
+        "Trade receivables current": 53285,
+        "Pre-exceptional PBT": 43000,
+        "Exceptional items signed": -2211,
+        "PBT": 40789,
+        "Opening CF cash": 4998,
+        "Closing CF cash": 4692,
+        "FX effect": 0
+      },
+      "audit_declaration": "unmodified"
+    },
+    {
+      "symbol": "ORIENTELEC",
+      "basis": "Standalone",
+      "fy_end": "2026-03-31",
+      "board_date": "2026-05-08",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_156335_08052026175212_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; manually transcribed; not live fetched",
+      "values_lakh": {
+        "Revenue": 332639,
+        "PAT group": 9584,
+        "CFO": 11002,
+        "CFI": -7312,
+        "CFF": -5727,
+        "Assets": 166661,
+        "Equity total": 76010,
+        "Liabilities": 90651,
+        "Current assets": 117439,
+        "Current liabilities": 82538,
+        "Inventory": 42556,
+        "Trade receivables current": 61943,
+        "Pre-exceptional PBT": 13945,
+        "Exceptional items signed": -1016,
+        "PBT": 12929,
+        "Opening CF cash": 5228,
+        "Closing CF cash": 3191,
+        "FX effect": 0
+      },
+      "audit_declaration": "unmodified"
+    }
+  ],
+  "prior": [
+    {
+      "symbol": "HAVELLS",
+      "basis": "Consolidated",
+      "fy_end": "2025-03-31",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_86103_22042025200455_iXBRL_WEB.html",
+      "values_lakh": {
+        "Revenue": 2177806,
+        "PAT group": 147024,
+        "CFO": 151529,
+        "Assets": 1380941,
+        "Current assets": 886709,
+        "Current liabilities": 477476,
+        "Inventory": 404685,
+        "Trade receivables current": 125833
+      }
+    },
+    {
+      "symbol": "CROMPTON",
+      "basis": "Consolidated",
+      "fy_end": "2025-03-31",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_91126_15052025190012_iXBRL_WEB.html",
+      "values_lakh": {
+        "Revenue": 786355,
+        "PAT group": 56408,
+        "CFO": 73742,
+        "Assets": 632978,
+        "Current assets": 288246,
+        "Current liabilities": 214772,
+        "Inventory": 88167,
+        "Trade receivables current": 69116
+      }
+    },
+    {
+      "symbol": "VGUARD",
+      "basis": "Consolidated",
+      "fy_end": "2025-03-31",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_90811_14052025192428_iXBRL_WEB.html",
+      "values_lakh": {
+        "Revenue": 557782,
+        "PAT group": 31372,
+        "CFO": 47696,
+        "Assets": 333821,
+        "Current assets": 178820,
+        "Current liabilities": 102295,
+        "Inventory": 99729,
+        "Trade receivables current": 54231
+      }
+    },
+    {
+      "symbol": "ORIENTELEC",
+      "basis": "Standalone",
+      "fy_end": "2025-03-31",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_87040_25042025210650_iXBRL_WEB.html",
+      "values_lakh": {
+        "Revenue": 309368,
+        "PAT group": 8321,
+        "CFO": 8755,
+        "Assets": 155468,
+        "Current assets": 104587,
+        "Current liabilities": 78500,
+        "Inventory": 42967,
+        "Trade receivables current": 51278
+      }
+    }
+  ],
+  "quarter": [
+    {
+      "symbol": "HAVELLS",
+      "basis": "Consolidated",
+      "period_end": "2026-09-30",
+      "board_date": "2026-10-22",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_203136_22102026171833_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; unaudited; manually transcribed",
+      "values_lakh": {
+        "Quarter revenue": 643199,
+        "YTD revenue": 1295018,
+        "Quarter PAT": 34922,
+        "YTD PAT": 63893,
+        "Quarter PBT": 47262,
+        "YTD PBT": 86491
+      }
+    },
+    {
+      "symbol": "CROMPTON",
+      "basis": "Consolidated",
+      "period_end": "2026-09-30",
+      "board_date": "2026-10-16",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_202656_21102026151016_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; unaudited; manually transcribed",
+      "values_lakh": {
+        "Quarter revenue": 226329,
+        "YTD revenue": 449831,
+        "Quarter PAT": 12439,
+        "YTD PAT": 26709,
+        "Quarter PBT": 16693,
+        "YTD PBT": 35824
+      }
+    },
+    {
+      "symbol": "VGUARD",
+      "basis": "Consolidated",
+      "period_end": "2026-09-30",
+      "board_date": "2026-10-29",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_206494_29102026174427_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; unaudited; manually transcribed",
+      "values_lakh": {
+        "Quarter revenue": 185289,
+        "YTD revenue": 366354,
+        "Quarter PAT": 11167,
+        "YTD PAT": 24192,
+        "Quarter PBT": 14974,
+        "YTD PBT": 32161
+      }
+    },
+    {
+      "symbol": "ORIENTELEC",
+      "basis": "Standalone",
+      "period_end": "2026-09-30",
+      "board_date": "2026-10-15",
+      "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_201491_15102026175229_iXBRL_WEB.html",
+      "source_status": "Official NSE filing; unaudited; manually transcribed",
+      "values_lakh": {
+        "Quarter revenue": 87934,
+        "YTD revenue": 182910,
+        "Quarter PAT": 2706,
+        "YTD PAT": 5855,
+        "Quarter PBT": 3647,
+        "YTD PBT": 7893
+      }
+    }
+  ],
+  "market": [
+    {
+      "symbol": "HAVELLS",
+      "date": "2026-12-04",
+      "close": 1125.5,
+      "source_url": "https://www.goodreturns.in/company/havells-india/nse-price-history-13150020.html"
+    },
+    {
+      "symbol": "CROMPTON",
+      "date": "2026-12-04",
+      "close": 192,
+      "source_url": "https://trackliveprice.com/stocks/crompton/"
+    },
+    {
+      "symbol": "VGUARD",
+      "date": "2026-12-04",
+      "close": 304.3,
+      "source_url": "https://www.ndtvprofit.com/stocks/v-guard-industries-ltd-share-price-VGUARD"
+    },
+    {
+      "symbol": "ORIENTELEC",
+      "date": "2026-12-04",
+      "close": 181.91,
+      "source_url": "https://www.ndtvprofit.com/stocks/orient-electric-ltd-share-price-ORIENTELEC"
+    }
+  ],
+  "results": {
+    "HAVELLS": {
+      "metrics": {
+        "revenue_growth": 0.034425013063606125,
+        "receivables_growth": -0.3723665493153624,
+        "cfo_growth": 0.03741857994179343,
+        "cash_conversion": 0.9305845789551576,
+        "two_year_cash_conversion": 0.9771450455611507,
+        "cfo_margin": 0.06978009807450981,
+        "current_ratio": 1.7060540229283359,
+        "prior_current_ratio": 1.8570755388752525,
+        "liabilities_assets": 0.3578930236500805,
+        "turnover_change": -0.04935009038933025,
+        "inventory_intensity_change": 0.011297484654874651,
+        "receivables_index": 0.6067462046628262,
+        "exceptional_expense_ratio": 0.0019988662881412584,
+        "profit_cash_gap": 0.005205131266876393
+      },
+      "signals": [
+        {
+          "signal": "Cash-backed positive PAT",
+          "weight": 15,
+          "points": 0
+        },
+        {
+          "signal": "Two-year positive PAT cash support",
+          "weight": 10,
+          "points": 0
+        },
+        {
+          "signal": "Positive CFO",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "CFO margin \u22655%",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "Current ratio \u22651.5",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Liabilities/assets \u226450%",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Stable/improving turnover proxy",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Stable/improving inventory intensity",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Receivables intensity index \u22641.2",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Exceptional expense <5%",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Unmodified audit declaration",
+          "weight": 5,
+          "points": 5
+        },
+        {
+          "signal": "Detailed governance review",
+          "weight": 5,
+          "points": null
+        }
+      ],
+      "lower": 55.0,
+      "upper": 60.0,
+      "coverage": 95,
+      "decision": "Monitor",
+      "alerts": [
+        {
+          "title": "Cash conversion and inventory pressure",
+          "evidence": "Inventory intensity up 1.13%; profit-to-cash gap 0.52% of revenue.",
+          "question": "Inspect inventory ageing, production plans and working capital movements."
+        }
+      ],
+      "source_urls": [
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_152199_22042026203154_iXBRL_WEB.html",
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_86103_22042025200455_iXBRL_WEB.html"
+      ],
+      "ai": {
+        "distance": 0.8647649987176739,
+        "threshold": 3.5570588134061434,
+        "flag": false,
+        "nearest": "HAVELLS",
+        "drivers": [
+          {
+            "feature": "Receivables / sales",
+            "actual": 0.03505761999523255,
+            "baseline": 0.05777971040579372,
+            "squared_distance": 0.44683644032151754
+          },
+          {
+            "feature": "Current ratio",
+            "actual": 1.7060540229283359,
+            "baseline": 1.8570755388752525,
+            "squared_distance": 0.12015864414729814
+          },
+          {
+            "feature": "Net margin",
+            "actual": 0.07498522934138621,
+            "baseline": 0.0675101455317875,
+            "squared_distance": 0.08940300473683974
+          },
+          {
+            "feature": "Inventory / sales",
+            "actual": 0.1971198214470407,
+            "baseline": 0.18582233679216606,
+            "squared_distance": 0.05458081367068875
+          },
+          {
+            "feature": "Sales / assets",
+            "actual": 1.527694837670594,
+            "baseline": 1.5770449280599244,
+            "squared_distance": 0.03678903955272809
+          },
+          {
+            "feature": "CFO margin",
+            "actual": 0.06978009807450981,
+            "baseline": 0.06957874117345622,
+            "squared_distance": 5.056057810632554e-05
+          }
+        ],
+        "training_n": 4
+      },
+      "extra": {
+        "net_margin": 0.07498522934138621,
+        "quick_ratio": 0.7374736079847842,
+        "working_capital": 323706,
+        "roa": 0.1183127968325719,
+        "accrual_assets": 0.007951852165804865,
+        "cashflow_change": -1663,
+        "dso_proxy": 12.796031298259882
+      },
+      "models": {
+        "piotroski_subset": 2,
+        "piotroski_coverage": 4,
+        "beneish_sgi": 1.0344250130636061,
+        "receivables_index_proxy": 0.6067462046628262,
+        "accrual_proxy": 0.007951852165804865,
+        "altman_status": "Not scored: verified retained earnings and fiscal-year market capitalization unavailable",
+        "beneish_status": "Not scored: exact cost classification, SG&A, receivables and depreciation definitions not fully validated"
+      }
+    },
+    "CROMPTON": {
+      "metrics": {
+        "revenue_growth": 0.029499399126348802,
+        "receivables_growth": 0.5693037791538862,
+        "cfo_growth": -0.01889018469800119,
+        "cash_conversion": null,
+        "two_year_cash_conversion": 4.382905316212648,
+        "cfo_margin": 0.08936918196731032,
+        "current_ratio": 1.4255661066471876,
+        "prior_current_ratio": 1.342102322462891,
+        "liabilities_assets": 0.4351612399404855,
+        "turnover_change": 0.08863163322595091,
+        "inventory_intensity_change": -0.02019619928401485,
+        "receivables_index": 1.5243367606485492,
+        "exceptional_expense_ratio": 0.09343933434788623,
+        "profit_cash_gap": -0.11787383639346206
+      },
+      "signals": [
+        {
+          "signal": "Cash-backed positive PAT",
+          "weight": 15,
+          "points": 0
+        },
+        {
+          "signal": "Two-year positive PAT cash support",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "Positive CFO",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "CFO margin \u22655%",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "Current ratio \u22651.5",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Liabilities/assets \u226450%",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Stable/improving turnover proxy",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Stable/improving inventory intensity",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Receivables intensity index \u22641.2",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Exceptional expense <5%",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Unmodified audit declaration",
+          "weight": 5,
+          "points": 5
+        },
+        {
+          "signal": "Detailed governance review",
+          "weight": 5,
+          "points": null
+        }
+      ],
+      "lower": 57.5,
+      "upper": 62.5,
+      "coverage": 95,
+      "decision": "Enhanced due diligence",
+      "alerts": [
+        {
+          "title": "Reported loss with positive operating cash flow",
+          "evidence": "PAT \u20b9-230.76 cr; CFO \u20b9723.49 cr.",
+          "question": "Review impairment and exceptional-item notes, cash implications and recurrence."
+        },
+        {
+          "title": "Material exceptional expense",
+          "evidence": "9.34% of revenue.",
+          "question": "Reconcile accounting treatment and distinguish recurring and nonrecurring charges."
+        },
+        {
+          "title": "Receivables outpacing sales",
+          "evidence": "Revenue growth 2.95%; receivables growth 56.93%; index 1.52x.",
+          "question": "Review receivables ageing, customer credit terms, returns, collection and revenue recognition."
+        }
+      ],
+      "source_urls": [
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_157260_13052026184700_iXBRL_WEB.html",
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_91126_15052025190012_iXBRL_WEB.html"
+      ],
+      "ai": {
+        "distance": 4.240731644864076,
+        "threshold": 3.5570588134061434,
+        "flag": true,
+        "nearest": "ORIENTELEC",
+        "drivers": [
+          {
+            "feature": "Sales / assets",
+            "actual": 1.3309417925047884,
+            "baseline": 1.9899143232047753,
+            "squared_distance": 6.559597138721917
+          },
+          {
+            "feature": "Net margin",
+            "actual": -0.028504654426151747,
+            "baseline": 0.02689677018954772,
+            "squared_distance": 4.910908559118449
+          },
+          {
+            "feature": "CFO margin",
+            "actual": 0.08936918196731032,
+            "baseline": 0.028299630213855342,
+            "squared_distance": 4.650808508281004
+          },
+          {
+            "feature": "Inventory / sales",
+            "actual": 0.09192491649702551,
+            "baseline": 0.13888637480282381,
+            "squared_distance": 0.9431041043052996
+          },
+          {
+            "feature": "Receivables / sales",
+            "actual": 0.13398027551040576,
+            "baseline": 0.16575082102867783,
+            "squared_distance": 0.8735773400517859
+          },
+          {
+            "feature": "Current ratio",
+            "actual": 1.4255661066471876,
+            "baseline": 1.3323184713375795,
+            "squared_distance": 0.045809233273118935
+          }
+        ],
+        "training_n": 4
+      },
+      "extra": {
+        "net_margin": -0.028504654426151747,
+        "quick_ratio": 1.1058050100975378,
+        "working_capital": 99042,
+        "roa": -0.037182382356898344,
+        "accrual_assets": -0.15688321509893055,
+        "cashflow_change": -5050,
+        "dso_proxy": 48.9028005612981
+      },
+      "models": {
+        "piotroski_subset": 3,
+        "piotroski_coverage": 4,
+        "beneish_sgi": 1.0294993991263488,
+        "receivables_index_proxy": 1.5243367606485492,
+        "accrual_proxy": -0.15688321509893055,
+        "altman_status": "Not scored: verified retained earnings and fiscal-year market capitalization unavailable",
+        "beneish_status": "Not scored: exact cost classification, SG&A, receivables and depreciation definitions not fully validated"
+      }
+    },
+    "VGUARD": {
+      "metrics": {
+        "revenue_growth": 0.06955405516850677,
+        "receivables_growth": -0.017443897401855035,
+        "cfo_growth": -0.03859862462260988,
+        "cash_conversion": 1.4872052670839684,
+        "two_year_cash_conversion": 1.5039144763282695,
+        "cfo_margin": 0.07686337746279615,
+        "current_ratio": 1.8375813424137013,
+        "prior_current_ratio": 1.7480815289114815,
+        "liabilities_assets": 0.3610045991620262,
+        "turnover_change": -0.06448526314064518,
+        "inventory_intensity_change": -0.007161773259992815,
+        "receivables_index": 0.9186596019621884,
+        "exceptional_expense_ratio": 0.0037061373366097977,
+        "profit_cash_gap": -0.025180278186590858
+      },
+      "signals": [
+        {
+          "signal": "Cash-backed positive PAT",
+          "weight": 15,
+          "points": 15
+        },
+        {
+          "signal": "Two-year positive PAT cash support",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "Positive CFO",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "CFO margin \u22655%",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "Current ratio \u22651.5",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Liabilities/assets \u226450%",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Stable/improving turnover proxy",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Stable/improving inventory intensity",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Receivables intensity index \u22641.2",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Exceptional expense <5%",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Unmodified audit declaration",
+          "weight": 5,
+          "points": 5
+        },
+        {
+          "signal": "Detailed governance review",
+          "weight": 5,
+          "points": null
+        }
+      ],
+      "lower": 87.5,
+      "upper": 92.5,
+      "coverage": 95,
+      "decision": "Standard due diligence",
+      "alerts": [],
+      "source_urls": [
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_157015_12052026193722_iXBRL_WEB.html",
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_90811_14052025192428_iXBRL_WEB.html"
+      ],
+      "ai": {
+        "distance": 0.5546175553764201,
+        "threshold": 3.5570588134061434,
+        "flag": false,
+        "nearest": "VGUARD",
+        "drivers": [
+          {
+            "feature": "CFO margin",
+            "actual": 0.07686337746279615,
+            "baseline": 0.08551010968442868,
+            "squared_distance": 0.09323586684055936
+          },
+          {
+            "feature": "Sales / assets",
+            "actual": 1.6064162080070656,
+            "baseline": 1.6709014711477108,
+            "squared_distance": 0.06281501932681652
+          },
+          {
+            "feature": "Receivables / sales",
+            "actual": 0.08931774218962148,
+            "baseline": 0.09722615645538939,
+            "squared_distance": 0.05412910396394021
+          },
+          {
+            "feature": "Current ratio",
+            "actual": 1.8375813424137013,
+            "baseline": 1.7480815289114815,
+            "squared_distance": 0.04220089184033651
+          },
+          {
+            "feature": "Net margin",
+            "actual": 0.05168309927620529,
+            "baseline": 0.05624419576106794,
+            "squared_distance": 0.03328576183076228
+          },
+          {
+            "feature": "Inventory / sales",
+            "actual": 0.17163388525892675,
+            "baseline": 0.17879565851891957,
+            "squared_distance": 0.021933988929301512
+          }
+        ],
+        "training_n": 4
+      },
+      "extra": {
+        "net_margin": 0.05168309927620529,
+        "quick_ratio": 0.8977907905243545,
+        "working_capital": 91257,
+        "roa": 0.08744556454757775,
+        "accrual_assets": -0.04045000700106632,
+        "cashflow_change": -306,
+        "dso_proxy": 32.60097589921184
+      },
+      "models": {
+        "piotroski_subset": 4,
+        "piotroski_coverage": 4,
+        "beneish_sgi": 1.0695540551685068,
+        "receivables_index_proxy": 0.9186596019621884,
+        "accrual_proxy": -0.04045000700106632,
+        "altman_status": "Not scored: verified retained earnings and fiscal-year market capitalization unavailable",
+        "beneish_status": "Not scored: exact cost classification, SG&A, receivables and depreciation definitions not fully validated"
+      }
+    },
+    "ORIENTELEC": {
+      "metrics": {
+        "revenue_growth": 0.07522109591166504,
+        "receivables_growth": 0.2079839307305278,
+        "cfo_growth": 0.2566533409480296,
+        "cash_conversion": 1.1479549248747913,
+        "two_year_cash_conversion": 1.1034347947500698,
+        "cfo_margin": 0.03307489500629812,
+        "current_ratio": 1.422847658048414,
+        "prior_current_ratio": 1.3323184713375795,
+        "liabilities_assets": 0.5439244934327767,
+        "turnover_change": 0.005987537458487235,
+        "inventory_intensity_change": -0.010951887265283122,
+        "receivables_index": 1.123474916297373,
+        "exceptional_expense_ratio": 0.00305436223653871,
+        "profit_cash_gap": -0.00426287957816131
+      },
+      "signals": [
+        {
+          "signal": "Cash-backed positive PAT",
+          "weight": 15,
+          "points": 15
+        },
+        {
+          "signal": "Two-year positive PAT cash support",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "Positive CFO",
+          "weight": 10,
+          "points": 10
+        },
+        {
+          "signal": "CFO margin \u22655%",
+          "weight": 10,
+          "points": 0
+        },
+        {
+          "signal": "Current ratio \u22651.5",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Liabilities/assets \u226450%",
+          "weight": 7.5,
+          "points": 0
+        },
+        {
+          "signal": "Stable/improving turnover proxy",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Stable/improving inventory intensity",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Receivables intensity index \u22641.2",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Exceptional expense <5%",
+          "weight": 7.5,
+          "points": 7.5
+        },
+        {
+          "signal": "Unmodified audit declaration",
+          "weight": 5,
+          "points": 5
+        },
+        {
+          "signal": "Detailed governance review",
+          "weight": 5,
+          "points": null
+        }
+      ],
+      "lower": 70.0,
+      "upper": 75.0,
+      "coverage": 95,
+      "decision": "Monitor",
+      "alerts": [
+        {
+          "title": "Limited cash buffer relative to obligations",
+          "evidence": "Liabilities/assets 54.39%; CFO margin 3.31%.",
+          "question": "Review obligations, debt maturities, cash balances and seasonal financing needs."
+        }
+      ],
+      "source_urls": [
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_156335_08052026175212_iXBRL_WEB.html",
+        "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_87040_25042025210650_iXBRL_WEB.html"
+      ],
+      "ai": {
+        "distance": 0.7013041292673445,
+        "threshold": 3.5570588134061434,
+        "flag": false,
+        "nearest": "ORIENTELEC",
+        "drivers": [
+          {
+            "feature": "Receivables / sales",
+            "actual": 0.18621688978141468,
+            "baseline": 0.16575082102867783,
+            "squared_distance": 0.36251073662168903
+          },
+          {
+            "feature": "Inventory / sales",
+            "actual": 0.1279344875375407,
+            "baseline": 0.13888637480282381,
+            "squared_distance": 0.05129256468621667
+          },
+          {
+            "feature": "Current ratio",
+            "actual": 1.422847658048414,
+            "baseline": 1.3323184713375795,
+            "squared_distance": 0.04317721299318713
+          },
+          {
+            "feature": "CFO margin",
+            "actual": 0.03307489500629812,
+            "baseline": 0.028299630213855342,
+            "squared_distance": 0.028436353919918545
+          },
+          {
+            "feature": "Net margin",
+            "actual": 0.02881201542813681,
+            "baseline": 0.02689677018954772,
+            "squared_distance": 0.005869062918301081
+          },
+          {
+            "feature": "Sales / assets",
+            "actual": 1.9959018606632626,
+            "baseline": 1.9899143232047753,
+            "squared_distance": 0.0005415505881158704
+          }
+        ],
+        "training_n": 4
+      },
+      "extra": {
+        "net_margin": 0.02881201542813681,
+        "quick_ratio": 0.9072548401948194,
+        "working_capital": 34901,
+        "roa": 0.05950411170680069,
+        "accrual_assets": -0.008508289281835583,
+        "cashflow_change": -2037,
+        "dso_proxy": 67.96916477021637
+      },
+      "models": {
+        "piotroski_subset": 4,
+        "piotroski_coverage": 4,
+        "beneish_sgi": 1.075221095911665,
+        "receivables_index_proxy": 1.123474916297373,
+        "accrual_proxy": -0.008508289281835583,
+        "altman_status": "Not scored: verified retained earnings and fiscal-year market capitalization unavailable",
+        "beneish_status": "Not scored: exact cost classification, SG&A, receivables and depreciation definitions not fully validated"
+      }
+    }
+  },
+  "ml": {
+    "features": [
+      "Net margin",
+      "CFO margin",
+      "Receivables / sales",
+      "Inventory / sales",
+      "Current ratio",
+      "Sales / assets"
+    ],
+    "scale": [
+      0.025,
+      0.028317864749229364,
+      0.03399178662063927,
+      0.04835726803985327,
+      0.4356736717208609,
+      0.2572934482973246
+    ],
+    "center": [
+      0.06187717064642772,
+      0.07754442542894245,
+      0.09256015047877722,
+      0.1588410166608717,
+      1.5450919256871862,
+      1.6239731996038176
+    ],
+    "loo_distances": [
+      1.4432747003203539,
+      2.4675175192471444,
+      1.4432747003203539,
+      3.5570588134061434
+    ],
+    "threshold": 3.5570588134061434
+  }
+}</script><script>
+let D=JSON.parse(document.getElementById('seed').textContent), active='Overview',online=false,refreshStatus=null;const names={HAVELLS:'Havells India',CROMPTON:'Crompton',VGUARD:'V-Guard Industries',ORIENTELEC:'Orient Electric'};const tabs=['Overview','Financials','Forensic lab','Peer comparison','Interim & market','Stress test','Data centre'];const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const num=(n,d=2)=>n==null?'N/M':Number(n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});const pct=n=>n==null?'N/M':num(n*100)+'%';const cr=n=>n==null?'N/M':'₹'+num(n/100)+' cr';const times=n=>n==null?'N/M':num(n)+'x';const symbol=()=> $('company').value;const item=(title,value,sub='')=>`<div class="panel kpi"><div class="label">${esc(title)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub)}</div></div>`;const panel=(title,body)=>`<div class="panel"><h3>${esc(title)}</h3>${body}</div>`;const table=(heads,rows)=>`<div class="tablewrap"><table><thead><tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;const source=r=>`<p class="source"><a href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.symbol)} · ${esc(r.fy_end||r.period_end||r.date)} · original source ↗</a><br>${esc(r.source_status||'Manually transcribed snapshot')}${r.retrieved_at?' | retrieved '+esc(r.retrieved_at):''}</p>`;
+$('company').innerHTML=Object.keys(names).map(k=>`<option value="${k}">${names[k]} · ${k}</option>`).join('');$('company').value='CROMPTON';$('company').onchange=render;$('tabs').innerHTML=tabs.map(t=>`<button data-tab="${t}">${t}</button>`).join('');$('tabs').onclick=e=>{if(e.target.dataset.tab){active=e.target.dataset.tab;render()}};
+function graph(groups){let max=Math.max(...groups.flatMap(g=>g.vals.map(Math.abs)),1)*1.12;let y=v=>110-87*v/max;let colors=['#829db0','#007f78'];return `<svg class="chart" viewBox="0 0 450 226" role="img" aria-label="Profit and operating cash flow chart">${[-1,-.5,0,.5,1].map(t=>`<line x1="60" y1="${y(max*t)}" x2="440" y2="${y(max*t)}" stroke="#dce5eb"/><text x="52" y="${y(max*t)+4}" font-size="10" text-anchor="end" fill="#607688">${num(max*t,0)}</text>`).join('')}${groups.map((g,i)=>g.vals.map((v,j)=>`<rect x="${100+i*170+j*53}" y="${Math.min(y(v),110)}" width="43" height="${Math.abs(y(v)-110)}" rx="3" fill="${colors[j]}"><title>${g.label}: ${num(v)} crore</title></rect><text x="${121+i*170+j*53}" y="${v>=0?y(v)-6:y(v)+12}" text-anchor="middle" font-size="10" fill="#172b3b">${num(v,0)}</text>`).join('')+`<text x="${147+i*170}" y="218" text-anchor="middle" font-size="12" fill="#607688">${esc(g.label)}</text>`).join('')}</svg><p class="mini">■ PAT (blue-grey) &nbsp; ■ CFO (teal) · ₹ crore</p>`}
+function render(){const s=symbol(),r=D.current.find(x=>x.symbol===s),p=D.prior.find(x=>x.symbol===s),q=D.quarter.find(x=>x.symbol===s),market=D.market.find(x=>x.symbol===s),x=D.results[s],m=x.metrics,v=r.values_lakh,b=p.values_lakh,ai=x.ai; $('basis').textContent=r.basis+' · audited FY26 / FY25';document.querySelectorAll('[data-tab]').forEach(t=>t.classList.toggle('active',t.dataset.tab===active));$('status').textContent=online?'Server mode • '+(refreshStatus?.status||'Seeded verified snapshot; no successful live request yet'):'Offline demonstration • Official filings transcribed; market prices dated 4 Dec 2026. Start the server to enable external refresh.';let h=`<div class="heading"><div><div class="sub">EQUITY RESEARCH / ${esc(active.toUpperCase())}</div><h2>${esc(names[s])}</h2><p class="sub">${esc(r.basis)} | Annual analysis: 31 March 2026 | Interim watch: ${esc(q.period_end)}</p></div><span class="chip">${esc(s)}</span></div>`;
+if(active==='Overview'){h+=`<div class="decision"><div><div class="sub">RESEARCH DECISION</div><strong class="${x.decision.includes('Enhanced')?'danger':x.decision==='Monitor'?'warn':'good'}">${esc(x.decision)}</strong><p class="sub">Financial screening; critical flags override FIS. Valuation and disclosure review remain required.</p></div><div><div class="sub">Market close · ${esc(market.date)}</div><strong>₹${num(market.close)}</strong></div></div><div class="grid">${item('Financial Integrity Score',`${x.lower}–${x.upper}/100`,`${x.coverage}% measured weight`)}${item('Revenue growth',pct(m.revenue_growth),cr(v.Revenue)+' annual revenue')}${item('CFO margin',pct(m.cfo_margin),cr(v.CFO)+' operating cash flow')}${item('Novelty screen',ai.flag?'Flagged':'Within reference',num(ai.distance)+' distance · threshold '+num(ai.threshold))}</div><div class="row2">${panel('Profit vs operating cash flow',graph([{label:'FY25',vals:[b['PAT group']/100,b.CFO/100]},{label:'FY26',vals:[v['PAT group']/100,v.CFO/100]}]))}${panel('FIS pillar breakdown',[[0,2,'Earnings quality'],[2,4,'Cash flow'],[4,6,'Resilience'],[6,8,'Efficiency'],[8,10,'Forensic integrity'],[10,12,'Governance']].map(([a,b,n])=>{let arr=x.signals.slice(a,b),w=arr.reduce((s,t)=>s+t.weight,0),p=arr.reduce((s,t)=>s+(t.points??0),0);return `<div class="signal"><span>${n}</span><div class="bartrack"><div class="bar" style="width:${100*p/w}%"></div></div><b>${p}/${w}</b></div>`}).join('')+'<p class="mini">Missing governance evidence is not credited; score range retains uncertainty.</p>')}</div><div class="row2 equal">${panel('Top investigation signals',x.alerts.length?x.alerts.map(a=>`<div class="alert"><h4>${esc(a.title)}</h4><p>${esc(a.evidence)}</p><p><b>Next:</b> ${esc(a.question)}</p></div>`).join(''):'<p>No configured cross-signal alert triggered. Continue standard verification.</p>')}${panel('AI novelty explanation',`<p><b>${ai.flag?'Outside prior-peer reference':'Within prior-peer reference'}</b> • closest FY25 profile: ${esc(names[ai.nearest])}</p>${table(['Largest feature differences','FY26','Reference'],ai.drivers.slice(0,3).map(d=>[d.feature,d.feature.includes('ratio')||d.feature==='Sales / assets'?times(d.actual):pct(d.actual),d.feature.includes('ratio')||d.feature==='Sales / assets'?times(d.baseline):pct(d.baseline)]))}<p class="mini">Unsupervised nearest-neighbour model, n=4 baseline peers. Exploratory, not fraud probability.</p>`)}</div>`}
+if(active==='Financials'){h+=`<div class="grid">${item('Net margin',pct(x.extra.net_margin))}${item('Current ratio',times(m.current_ratio))}${item('Quick ratio',times(x.extra.quick_ratio),'Current assets less inventory')}${item('ROA',pct(x.extra.roa),'Average FY25/FY26 assets')}</div><div class="row2">${panel('Annual financial statements (₹ crore)',table(['Line item','FY25','FY26'],Object.keys(v).map(k=>[k,b[k]==null?'Not in prior dataset':num(b[k]/100),num(v[k]/100)])))}${panel('Analytical ratios',table(['Metric','Value'],[['Profit-to-cash gap',pct(m.profit_cash_gap)],['Cash conversion',times(m.cash_conversion)],['Two-year CFO/PAT',times(m.two_year_cash_conversion)],['Receivables intensity index',times(m.receivables_index)],['Receivables growth',pct(m.receivables_growth)],['Inventory intensity change',pct(m.inventory_intensity_change)],['Working capital',cr(x.extra.working_capital)],['Liabilities/assets',pct(m.liabilities_assets)],['Current receivables days proxy',num(x.extra.dso_proxy)+' days'],['Accruals/closing assets',pct(x.extra.accrual_assets)]]))}</div>`}
+if(active==='Forensic lab'){h+=`<div class="row2">${panel('Financial integrity signal audit',table(['Signal','Weight','Earned'],x.signals.map(t=>[t.signal,t.weight,t.points==null?'Unverified':t.points])))}${panel('AI novelty model',`<p>Distance <b>${num(ai.distance)}</b> vs reference limit ${num(ai.threshold)}. Nearest FY25 profile: ${names[ai.nearest]}.</p>${table(['Feature','FY26','Reference','Distance² contribution'],ai.drivers.map(d=>[d.feature,num(d.actual,4),num(d.baseline,4),num(d.squared_distance,3)]))}<p class="mini">Features standardized by FY25 IQR with explicit minimum scale. Threshold is maximum leave-one-out nearest distance; no labelled fraud examples.</p>` )}</div><div class="row2">${panel('Investigation queue',x.alerts.length?x.alerts.map(a=>`<div class="alert"><h4>${esc(a.title)}</h4><p>${esc(a.evidence)}</p><p>${esc(a.question)}</p></div>`).join(''):'No configured alerts.')} ${panel('Conventional model readiness',table(['Model / component','Result'],[['Piotroski verified subset',x.models.piotroski_subset+'/4 (not full 9-point score)'],['Beneish sales growth index',num(x.models.beneish_sgi,3)],['Receivable index proxy',num(x.models.receivables_index_proxy,3)],['Accrual proxy',pct(x.models.accrual_proxy)],['Beneish full score',x.models.beneish_status],['Altman Z',x.models.altman_status]]))}</div>`}
+if(active==='Peer comparison'){h+=panel('Peer research queue',table(['Company','FIS range','Revenue growth','CFO margin','Novelty distance','Research action'],Object.entries(D.results).sort((a,b)=>b[1].lower-a[1].lower).map(([k,z])=>[names[k],`${z.lower}–${z.upper}`,pct(z.metrics.revenue_growth),pct(z.metrics.cfo_margin),num(z.ai.distance)+(z.ai.flag?' · flagged':''),z.decision])))+`<div class="row2 equal" style="margin-top:15px">${panel('FIS lower bounds',Object.entries(D.results).map(([k,z])=>`<div class="signal"><span>${names[k]}</span><div class="bartrack"><div class="bar" style="width:${z.lower}%"></div></div><b>${z.lower}</b></div>`).join(''))}${panel('Growth quality matrix — observed figures',table(['Company','Revenue growth','CFO growth','Signal'],Object.entries(D.results).map(([k,z])=>[names[k],pct(z.metrics.revenue_growth),pct(z.metrics.cfo_growth),z.metrics.revenue_growth>0&&z.metrics.cfo_growth<0?'Revenue up / CFO down':'Compare trend']))+'<p class="mini">Revenue–cash trend is used instead of PAT growth because negative PAT distorts the growth denominator.</p>')}</div>`}
+if(active==='Interim & market'){h+=`<div class="grid">${item('Quarter revenue',cr(q.values_lakh['Quarter revenue']),q.period_end+' · interim')}${item('Quarter PAT',cr(q.values_lakh['Quarter PAT']))}${item('YTD PAT',cr(q.values_lakh['YTD PAT']),'Fiscal year to date, not annualized')}${item('NSE close','₹'+num(market.close),market.date)}</div>${panel('Interim quarter and year-to-date (₹ crore)',table(['Company / period','Quarter revenue','Quarter PAT','YTD revenue','YTD PAT','Market close / date'],D.quarter.map(z=>{let k=D.market.find(t=>t.symbol===z.symbol);return[names[z.symbol]+' / '+z.period_end,num(z.values_lakh['Quarter revenue']/100),num(z.values_lakh['Quarter PAT']/100),num(z.values_lakh['YTD revenue']/100),num(z.values_lakh['YTD PAT']/100),'₹'+num(k.close)+' / '+k.date]})))}<div class="notice">Interim figures are kept separate from annual FIS. Market prices are dated observations; no investment valuation is inferred without comparable EPS and share-count validation.</div>${panel('Filing and market evidence',source(q)+source(market))}`}
+if(active==='Stress test'){h+=`<div class="row2 equal">${panel('Scenario assumptions',`<div class="sliders"><label>Revenue shock <b id="rv"></b></label><input id="shock" type="range" min="-30" max="20" value="-10"><label>Pre-exceptional PBT margin compression <b id="mv"></b></label><input id="margin" type="range" min="0" max="10" step="0.5" value="2"><label>Additional receivable days <b id="dv"></b></label><input id="days" type="range" min="0" max="60" step="1" value="15"></div><button id="reset">Reset scenario</button><p class="mini">Simplified constant pre-exceptional PBT margin, then specified compression. Receivables assumes all sales on credit. Not a forecast; no separate interest or tax effects.</p>`)}${panel('Scenario results','<div id="scenario"></div>')}</div>`}
+if(active==='Data centre'){h+=`<div class="row2">${panel('Data provenance',source(p)+source(r)+source(q)+source(market))}${panel('Refresh status',`<p>${online?'Server connected. A request retrieves known annual and interim documents, attempts daily bhavcopy and checks the public NSE index for new interim filings.':'Offline HTML: source refresh requires Python server.'}</p><p>New or revised interim filings can be adopted after identity and period validation; annual roll-forward requires review.</p><p>Automatic refresh runs on startup and hourly while the host is awake. Free hosts may sleep and reset local storage.</p><pre>${esc(JSON.stringify(refreshStatus||{status:'No live refresh verified'},null,2))}</pre>`)}</div>${panel('Model reference and training data',table(['Feature','IQR/floor scale'],D.ml.features.map((f,i)=>[f,num(D.ml.scale[i],4)]))+'<p>Training: four audited FY25 profiles. Threshold: '+num(D.ml.threshold,4)+'.</p><p>Annual source refresh validates identity, currency, basis and accounting bridges. A failed request retains the prior data. No exchange access restrictions are bypassed.</p>')}`}
+$('view').innerHTML=h;if(active==='Stress test'){function scenario(){let s=+$('shock').value,ma=+$('margin').value,d=+$('days').value;let rev=v.Revenue*(1+s/100),pbt=rev*(v['Pre-exceptional PBT']/v.Revenue-ma/100),wc=rev*d/365;$('rv').textContent=s+'%';$('mv').textContent=ma+' pp';$('dv').textContent=d+' days';$('scenario').innerHTML=`<div class="kpi"><div class="label">Stressed revenue</div><div class="value">${cr(rev)}</div><div class="label">Stressed pre-exceptional PBT</div><div class="value ${pbt<0?'danger':''}">${cr(pbt)}</div><div class="label">Incremental receivables funding</div><div class="value">${cr(wc)}</div></div><p>Base PBT before exceptional items: ${cr(v['Pre-exceptional PBT'])}. Change: ${pct(pbt/v['Pre-exceptional PBT']-1)}.</p>`}['shock','margin','days'].forEach(i=>$(i).oninput=scenario);$('reset').onclick=()=>{$('shock').value=-10;$('margin').value=2;$('days').value=15;scenario()};scenario()}}
+function download(){let rows=[['symbol','basis','period','field','value','unit','source_url']];for(let z of [...D.prior,...D.current,...D.quarter])for(let [k,v] of Object.entries(z.values_lakh))rows.push([z.symbol,z.basis,z.fy_end||z.period_end,k,v,'INR lakh',z.source_url]);for(let z of D.market)rows.push([z.symbol,'NSE equity',z.date,'close',z.close,'INR/share',z.source_url]);let blob=new Blob([rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cashproof_data.csv';a.click();URL.revokeObjectURL(a.href)}$('export').onclick=download;$('refresh').onclick=async()=>{if(!online){alert('External refresh requires the included Python server. Run start_windows.bat or python server.py and open http://127.0.0.1:8000.');return}$('refresh').disabled=true;$('refresh').textContent='Checking sources…';try{const started=await fetch('/api/refresh',{method:'POST'});if(!started.ok)throw Error('Refresh request failed');refreshStatus=await started.json();render();for(let i=0;i<80&&refreshStatus.running;i++){await new Promise(r=>setTimeout(r,3000));const res=await fetch('/api/status');if(!res.ok)throw Error('Status request failed');refreshStatus=await res.json();render()}const latest=await fetch('/api/data');if(!latest.ok)throw Error('Data request failed');D=await latest.json();render()}catch(e){refreshStatus={status:'Request failed; browser retains previous snapshot',error:String(e)};render()}finally{$('refresh').disabled=false;$('refresh').textContent='Refresh external sources'}};render();if(location.protocol==='http:'||location.protocol==='https:'){fetch('/api/data').then(r=>{if(!r.ok)throw Error('offline');return r.json()}).then(async d=>{D=d;online=true;$('mode').textContent='Server mode';refreshStatus=await(await fetch('/api/status')).json();render();setInterval(async()=>{try{D=await(await fetch('/api/data')).json();refreshStatus=await(await fetch('/api/status')).json();render()}catch(e){}},30000)}).catch(()=>{})}
+</script></body></html>

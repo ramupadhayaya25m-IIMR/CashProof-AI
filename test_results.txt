@@ -1,0 +1,21 @@
+test_bhavcopy_fixture (test_final.FinalTests.test_bhavcopy_fixture) ... ok
+test_discovery_allowlist (test_final.FinalTests.test_discovery_allowlist) ... ok
+test_model_reproducibility (test_final.FinalTests.test_model_reproducibility) ... ok
+test_new_data_changes_model (test_final.FinalTests.test_new_data_changes_model) ... ok
+test_quarter_fixture (test_final.FinalTests.test_quarter_fixture) ... ok
+test_valid_revision_is_promoted_and_bad_basis_rejected (test_final.PromotionTests.test_valid_revision_is_promoted_and_bad_basis_rejected) ... ok
+test_changed_cash (test_forensics.Tests.test_changed_cash) ... ok
+test_loss_override (test_forensics.Tests.test_loss_override) ... ok
+test_mismatch (test_forensics.Tests.test_mismatch) ... ok
+test_missing_audit (test_forensics.Tests.test_missing_audit) ... ok
+test_workbook_parity (test_forensics.Tests.test_workbook_parity) ... ok
+test_bad_bridge_rejected (test_refresh.Tests.test_bad_bridge_rejected) ... ok
+test_changed_valid_data (test_refresh.Tests.test_changed_valid_data) ... ok
+test_seed_bridges_and_parse (test_refresh.Tests.test_seed_bridges_and_parse) ... ok
+test_wrong_basis_rejected (test_refresh.Tests.test_wrong_basis_rejected) ... ok
+test_async_refresh_and_cooldown (test_server.ServerTests.test_async_refresh_and_cooldown) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.047s
+
+OK

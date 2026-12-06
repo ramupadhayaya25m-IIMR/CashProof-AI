@@ -1,0 +1,66 @@
+[
+  {
+    "symbol": "HAVELLS",
+    "basis": "Consolidated",
+    "period_end": "2026-09-30",
+    "board_date": "2026-10-22",
+    "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_203136_22102026171833_iXBRL_WEB.html",
+    "source_status": "Official NSE filing; unaudited; manually transcribed",
+    "values_lakh": {
+      "Quarter revenue": 643199,
+      "YTD revenue": 1295018,
+      "Quarter PAT": 34922,
+      "YTD PAT": 63893,
+      "Quarter PBT": 47262,
+      "YTD PBT": 86491
+    }
+  },
+  {
+    "symbol": "CROMPTON",
+    "basis": "Consolidated",
+    "period_end": "2026-09-30",
+    "board_date": "2026-10-16",
+    "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_202656_21102026151016_iXBRL_WEB.html",
+    "source_status": "Official NSE filing; unaudited; manually transcribed",
+    "values_lakh": {
+      "Quarter revenue": 226329,
+      "YTD revenue": 449831,
+      "Quarter PAT": 12439,
+      "YTD PAT": 26709,
+      "Quarter PBT": 16693,
+      "YTD PBT": 35824
+    }
+  },
+  {
+    "symbol": "VGUARD",
+    "basis": "Consolidated",
+    "period_end": "2026-09-30",
+    "board_date": "2026-10-29",
+    "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_206494_29102026174427_iXBRL_WEB.html",
+    "source_status": "Official NSE filing; unaudited; manually transcribed",
+    "values_lakh": {
+      "Quarter revenue": 185289,
+      "YTD revenue": 366354,
+      "Quarter PAT": 11167,
+      "YTD PAT": 24192,
+      "Quarter PBT": 14974,
+      "YTD PBT": 32161
+    }
+  },
+  {
+    "symbol": "ORIENTELEC",
+    "basis": "Standalone",
+    "period_end": "2026-09-30",
+    "board_date": "2026-10-15",
+    "source_url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_201491_15102026175229_iXBRL_WEB.html",
+    "source_status": "Official NSE filing; unaudited; manually transcribed",
+    "values_lakh": {
+      "Quarter revenue": 87934,
+      "YTD revenue": 182910,
+      "Quarter PAT": 2706,
+      "YTD PAT": 5855,
+      "Quarter PBT": 3647,
+      "YTD PBT": 7893
+    }
+  }
+]
